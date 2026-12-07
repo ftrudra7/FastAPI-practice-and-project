@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 import json
 
 app = FastAPI()     #we created an object for our fast api
@@ -22,6 +22,21 @@ def get_data():                 #Helper function
     with open("students.json", "r") as file:    #Helper function
         return json.load(file)         #Helper function
     
-@app.get('/students')
+@app.get('/stud')
 def student():
     return get_data()
+
+""" 
+Demonstrating Path Parameters
+"""
+
+@app.get("/students/{student_id}")
+def get_id(student_id : str):
+    data = get_data()
+    
+    if student_id not in data:
+        raise HTTPException(
+            status_code = 404,
+            detail = f" Student with id '{student_id}' not found"
+        )
+    return data[student_id]

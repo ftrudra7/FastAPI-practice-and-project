@@ -63,11 +63,11 @@ course=Python -> this is key-value pair
 
 
 @app.get("/filter")
-def filter_student(course: str):
+def filter_student(course: str = None):
     data = get_data()
 
-    # if course not in data:
-    #     return data
+    if course is None:
+        return data
 
     filtered = {}
     for student_id, info in data.items():

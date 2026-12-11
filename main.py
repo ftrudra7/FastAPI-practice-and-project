@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Path
+from fastapi import FastAPI, HTTPException, Path, Query
 import json
 
 app = FastAPI()  # we created an object for our fast api
@@ -57,13 +57,19 @@ def get_id(
 """
 http://127.0.0.1:8000/filter?course=Python
 
+FILTERING DATA with Query Parameters
+
 ? -> after this our query is present
 course=Python -> this is key-value pair
 """
 
 
 @app.get("/filter")
-def filter_student(course: str = None):
+def filter_student(
+    course: str = Query(
+        None, description="show only students in this course", examples=["Python"]
+    )
+):
     data = get_data()
 
     if course is None:
@@ -75,3 +81,47 @@ def filter_student(course: str = None):
             filtered[student_id] = info
 
     return filtered
+
+
+"""
+http://127.0.0.1:8000/sort?sort_by=marks,age,name&order=asc,desc
+
+SORTING DATA (sort_by & order logic)
+"""
+SORT_FIELDS = ["marks", "age", "name"]
+SORT_ORDER = ["asc", "desc"]
+
+@app.get("/sort")
+def sort_students(
+    sort_by: str = Query(None, 
+                         description="Sort by marks, name, age",
+                         example=["marks"]), 
+    order: str = Query(None,
+                       description="asc or desc",
+                       examples=["asc", "desc"])
+    ):
+    if sort_by not in SORT_FIELDS:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Invalid sort_by '{sort_by}', Choose from {SORT_FIELDS}"
+        )
+    if order not in SORT_ORDER:
+        raise HTTPException(
+            status_code=404, detail=f"Invalid order '{order}, Choose from {SORT_ORDER}'"
+        )
+    data = get_data()
+
+    # Step-1: Turn the dictionary into a list,
+    #        putting the ID inside each student
+    student = []
+    for student_id, info in data.items():
+        info["id"] = student_id
+        student.append(info)
+
+    # Step-2: Sort the list by the choosen field
+    reverse = order == "desc"
+    sorted_students = sorted(student, key=lambda s: s[sort_by], reverse=reverse)
+    
+    return sorted_students
+
+

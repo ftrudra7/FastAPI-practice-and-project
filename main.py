@@ -125,3 +125,41 @@ def sort_students(
     return sorted_students
 
 
+"""
+PAGINATION
+http://127.0.0.1:8000/paginate?page=1&limit=2
+
+page -> which page do you want
+limit -> how many students/ records you want on one page (the page size)
+offset -> The starting point: how many items to skip before returning data
+
+Formula:    Offset = (Page - 1) * Limit    
+
+            End = start + limit
+"""
+
+@app.get('/paginate')
+def paginate_student(page:int = Query(1, ge=1, description="Which page do you want (start from 1)"), 
+                     limit:int = Query(2, ge=1, le=100, description="how many students on 1 page(1 to 100)")
+                     ):
+    data = get_data()
+    
+    #Turn the dictionary into a list, putting the ID inside each student
+    student = []
+    for student_id, info in data.items():
+        info['id'] = student_id
+        student.append(info)
+        
+    start = (page-1) * limit
+    end = start + limit
+    
+    page_student = student[start : end]
+    
+    total_students = len(student)
+    
+    return {
+        "page" : page,
+        "limit" : limit,
+        "total_students" : total_students,
+        "students" : page_student
+    }

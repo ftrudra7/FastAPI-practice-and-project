@@ -136,3 +136,12 @@ with open("students.json", "r") as file:
 for student_id, info in raw.items():
     s = Student(id = student_id, **info) # **info- unpack the dictionary
     print(s.id, s.name, s.grade)
+    
+    info = {
+    "name": "Aarav Sharma",
+    "age": 20,
+    "email": "aarav.sharma@example.com",
+    "course": "Python",
+    "marks": 92
+  }
+    s = Student(id = student_id,name="Aarav Sharma", age=20, email="aarav.sharma@example.com", course="Python", marks=92) 

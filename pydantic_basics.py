@@ -134,7 +134,7 @@ with open("students.json", "r") as file:
     raw = json.load(file)
     
 for student_id, info in raw.items():
-    s = Student(id = student_id, **info) # **info- unpack the dictionary
+    s = Student(id = student_id, **info) # **info- unpack the dictionary # key = value
     print(s.id, s.name, s.grade)
     
     info = {

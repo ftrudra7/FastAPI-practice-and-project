@@ -28,6 +28,11 @@ Loading JSON via helper function
 def get_data():  # Helper function
     with open("students.json", "r") as file:  # Helper function
         return json.load(file)  # Helper function
+    
+
+def save_data(data):
+    with open("students.json", "w") as file:
+        json.dump(data, file, indent=4) #indent keeps the file readable
 
 
 @app.get("/stud")
@@ -214,5 +219,14 @@ class Student(BaseModel):
 def create_student(student : Student):
     data = get_data()
     
-    data[student.id] = student.model_dump(exclude={"id"})
+    if student.id in data:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Student with ID '{student.id}' already exists"
+        )
     
+    data[student.id] = student.model_dump(exclude={"id", "grade"})
+    save_data(data)
+    
+    return{"message":"Student Created Successfully",
+           "student":student}

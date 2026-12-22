@@ -230,3 +230,29 @@ def create_student(student : Student):
     
     return{"message":"Student Created Successfully",
            "student":student}
+    
+    
+    
+""" 
+PUT Route
+"""
+class StudentUpdate(BaseModel):
+    name    : str | None = Field(None, min_length=2, max_length=100)
+    age     : int | None = Field(None, gt=0, lt=100)
+    course  : str | None = Field(None, max_length=50)
+    marks   : int | None = Field(None, gt=0, lt=100)
+    email   : EmailStr | None = None
+
+@app.put("/update/{student_id}")
+def update_student(
+    student_update : StudentUpdate,
+    student_id : str = Path(..., description="The id if the studnet",
+                            example="S001")
+):
+    data = get_data()
+    
+    if student_id not in data:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Student with Id '{student_id}' not found"
+        )

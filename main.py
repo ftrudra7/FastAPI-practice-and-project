@@ -12,9 +12,9 @@ app = FastAPI()  # we created an object for our fast api
 #CORS - CROSS ORIGIN RESOURSE SHARING
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=True,
+    allow_origins=["*"],
     allow_credentials=True, #allow cookies
-    allow_headers=["*"] #Authorization has been enabled
+    allow_headers=["*"], #Authorization has been enabled
     allow_methods=["*"]
 )
 

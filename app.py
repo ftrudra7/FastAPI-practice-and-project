@@ -279,7 +279,7 @@ class ApiError(Exception):
 
 def api(method: str, path: str, body: dict | None = None):
     """Call the API, remember it for the request bar, and log it for the Activity tab."""
-    base = st.session_state.api_base.rstrip("/")
+    base = st.session_state.api_base.strip().rstrip("/")
     started = time.perf_counter()
     try:
         res = requests.request(method, base + path, json=body, timeout=8)
@@ -355,7 +355,7 @@ if f := st.session_state.pop("flash", None):
 
 # ═══════════════════════════════ Load data ═══════════════════════════════
 try:
-    all_students = to_rows(api("GET", "/student"))
+    all_students = to_rows(api("GET", "/stud"))
     connected = True
 except ApiError as e:
     all_students, connected, load_error = [], False, e.message
@@ -502,7 +502,7 @@ with st.sidebar:
 
     with st.expander("Endpoints used"):
         st.markdown(
-            "`GET /student` · `GET /paginate`  \n`GET /filter` · `GET /sort`  \n`GET /students/{id}`  \n"
+            "`GET /stud` · `GET /paginate`  \n`GET /filter` · `GET /sort`  \n`GET /students/{id}`  \n"
             "`POST /create`  \n`PUT /update/{id}`  \n`DELETE /delete/{id}`"
         )
 
@@ -582,7 +582,7 @@ with tab_roster:
             st.session_state.page = min(st.session_state.page, pages)
             data = api("GET", f"/paginate?page={st.session_state.page}&limit={limit}")
             rows, total, server_paged = to_rows(data["students"]), data["total_students"], True
-        else:                                       # search/slider only → everything from GET /student
+        else:                                       # search/slider only → everything from GET /stud
             rows = list(all_students)
 
         if not server_paged:

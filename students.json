@@ -36,10 +36,16 @@
     },
     "S006": {
         "name": "Rudra",
-        "age": 21,
+        "age": 22,
         "course": "Web Development",
         "marks": 100,
-        "email": "rudra@example.com",
-        "grade": "A+"
+        "email": "rudra@example.com"
+    },
+    "S007": {
+        "name": "Abhishek",
+        "age": 24,
+        "course": "Django",
+        "marks": 87,
+        "email": "abhishek@gmail.com"
     }
 }

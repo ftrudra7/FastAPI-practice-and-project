@@ -1,11 +1,22 @@
 from fastapi import FastAPI, HTTPException, Path, Query
 
 from pydantic import BaseModel, field_validator, computed_field, Field, EmailStr
+
+from fastapi.middleware.cors import CORSMiddleware
+
 import json
 
 
 app = FastAPI()  # we created an object for our fast api
 
+#CORS - CROSS ORIGIN RESOURSE SHARING
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=True,
+    allow_credentials=True, #allow cookies
+    allow_headers=["*"] #Authorization has been enabled
+    allow_methods=["*"]
+)
 
 @app.get("/")  # Creating a decorator
 # Endpoint -> The URL path where the message below should be displayed

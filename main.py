@@ -25,14 +25,14 @@ Loading JSON via helper function
 """
 
 
-def get_data():  # Helper function
+def get_data():  # Helper function 1
     with open("students.json", "r") as file:  # Helper function
         return json.load(file)  # Helper function
     
-
+# Helper Function 2 - for POST route
 def save_data(data):
     with open("students.json", "w") as file:
-        json.dump(data, file, indent=4) #indent keeps the file readable
+        json.dump(data, file, indent=4) #indent=4 keeps the file readable
 
 
 @app.get("/stud")
@@ -176,7 +176,7 @@ def paginate_student(page:int = Query(1, ge=1, description="Which page do you wa
     
     
 """ 
-REQUEST BODY
+REQUEST BODY -> inputs should be very accurate, otherwise api will crash
 
 POST -> data comes in the BODY (a JSON object sent with the request)
 
@@ -234,7 +234,7 @@ def create_student(student : Student):
     
     
 """ 
-PUT Route
+PUT Route - for updating the existing data
 """
 class StudentUpdate(BaseModel):
     name    : str | None = Field(None, min_length=2, max_length=100)
@@ -256,3 +256,21 @@ def update_student(
             status_code=404,
             detail=f"Student with Id '{student_id}' not found"
         )
+        
+    #STEP-01 : The student as it is right now
+    existing = data[student_id]
+
+    #STEP-02 : ONLY the field the client actually sent
+    update = student_update.model_dump()
+
+    #STEP-03 : COPY the new value on the top of the old one
+    for key, value in update.items():
+        existing[key] = value
+    
+    #STEP-04 : Check the final student again
+    student = Student(id=student_id, **existing)
+
+    data[student_id] = student.model_dump(exclude=["id", "grade"])
+    save_data(data)
+
+    return {"Message": "Student Updated Successfully", "student":student}

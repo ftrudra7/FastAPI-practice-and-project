@@ -261,7 +261,7 @@ def update_student(
     existing = data[student_id]
 
     #STEP-02 : ONLY the field the client actually sent
-    update = student_update.model_dump()
+    update = student_update.model_dump(exclude_unset=True)#exclude_unset: Whether to exclude fields that have not been explicitly set.
 
     #STEP-03 : COPY the new value on the top of the old one
     for key, value in update.items():
